@@ -129,6 +129,23 @@ Détails dans [experiments/funsearch/README.md](experiments/funsearch/README.md)
   pour rem en claw-free, …).
 - Mutations adaptées à la classe (arbres : add_leaf / subdivide / contract).
 
+## Validation indépendante des contre-exemples
+
+Pour vérifier que chaque ligne de `results/results_counterexamples.csv`
+respecte les quatre règles du §11 (classe correcte, invariants justes,
+inégalité strictement violée, format graph6) :
+```
+python -m experiments.validate_results \
+    --results results/results_counterexamples.csv \
+    --benchmark benchmark/benchmark.csv
+```
+Le script décode chaque `graph6`, recalcule les invariants à partir du
+graphe décodé, et compare. Sortie attendue sur les résultats fournis :
+```
+validated    : 100 / 100
+failures     : 0
+```
+
 ## Reproductibilité
 
 Le benchmark complet a été exécuté avec :
