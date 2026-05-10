@@ -1,0 +1,25 @@
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+*.log
+!results/*.log
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.idea/
+.vscode/
+
+# Local experiment outputs
+experiments/funsearch/archive.json
+experiments/funsearch/best_score_fn.py
+experiments/funsearch/candidates/
+
+# Intermediate / temporary result files at repo root only
+/results_baseline.csv
+/results_iter*.csv
+/results_counterexamples.xlsx
+/baseline.log
+/iter*.log
+/final*.log
