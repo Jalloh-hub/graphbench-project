@@ -1,0 +1,20 @@
+{
+  "best": {
+    "terms": [
+      [
+        0.001,
+        "n"
+      ],
+      [
+        1.7557,
+        "violation"
+      ]
+    ]
+  },
+  "fitness": 700.9332339514982,
+  "refuted": 7,
+  "elapsed": 9.745006561279297,
+  "iterations": 25,
+  "sub_size": 10,
+  "time_per_conjecture": 3.0
+}

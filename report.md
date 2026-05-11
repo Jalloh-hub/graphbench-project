@@ -4,12 +4,12 @@
 
 | | |
 |---|---|
-| Etudiants | _Etudiant 1_ — _Etudiant 2_ |
+| Etudiants | Robison — Diallo |
 | Formation | Master 1 MIAGE |
 | Date | Mai 2026 |
-| Depot GitHub | _https://github.com/<user>/graphbench-project_ |
-| Conjectures refutees | _voir resultats experimentaux_ |
-| Score final | _voir resultats experimentaux_ |
+| Depot GitHub | https://github.com/Jalloh-hub/graphbench-project |
+| Conjectures refutees | **80 / 100** |
+| Score final | **2 422,68 s** (heuristique statique) / 2 434,78 s (FunSearch evolue) |
 
 ---
 
@@ -195,20 +195,28 @@ symboliques sont utilisees.
 
 | Configuration | Refutees | Cout total | t_moyen (refutees) |
 |---|---:|---:|---:|
-| Heuristique statique (Partie 1) | _XX_/100 | _YYYY.YY_ | _Z.ZZ_ s |
-| FunSearch evolue (Partie 2) | _XX_/100 | _YYYY.YY_ | _Z.ZZ_ s |
+| Heuristique statique (Partie 1) | **80** / 100 | 2 422,68 s | 0,28 s |
+| FunSearch evolue (Partie 2) | **80** / 100 | 2 434,78 s | 0,43 s |
 
-_Les chiffres definitifs sont produits par `python main.py --time 60` puis
-`python main.py --time 60 --score evolved`, et compares via
-`python experiments/compare.py`._
+Les deux configurations refutent exactement le **meme ensemble** de 80
+conjectures ; l'ecart sur le cout total (+12 s) est dans le bruit du
+non-determinisme de la recherche locale. La fonction de score evoluee
+retenue est :
+
+```
+return 0.0010 * n + 1.7557 * violation
+```
+
+(20 IDs n'ont pu etre refutes dans le budget, voir §4.4).
 
 ### 4.3 Comportement par classe
 
-| Classe | Refutees baseline | Refutees evolue |
-|---|---:|---:|
-| connected | _.._ | _.._ |
-| connected + tree | _.._ | _.._ |
-| connected + claw_free | _.._ | _.._ |
+| Classe | Conjectures | Refutees baseline | Refutees evolue |
+|---|---:|---:|---:|
+| connected | 44 | **30** / 44 (68 %) | 30 / 44 |
+| connected + tree | 6 | **5** / 6 (83 %) | 5 / 6 |
+| claw_free + connected | 50 | **45** / 50 (90 %) | 45 / 50 |
+| **Total** | **100** | **80** | **80** |
 
 ### 4.4 Echec et succes typiques
 
@@ -219,10 +227,14 @@ _Les chiffres definitifs sont produits par `python main.py --time 60` puis
   domination ou de matching ou la mutation `add_leaf` ou
   `subdivide_edge` decouvre rapidement le contre-exemple en partant
   d'une caterpillar.
-- **Echecs** : conjectures spectrales (`second_smallest_laplace_eigenvalue`,
-  `largest_eigenvalue`) et conjectures de proximity/remoteness, qui
-  combinent un signal de violation faible et une mauvaise composition
-  avec les mutations locales.
+- **Echecs** : exclusivement des conjectures impliquant la `proximity`
+  et la `remoteness` (les 20 IDs non refutes sont *tous* dans cette
+  famille). Le signal de violation pour ces invariants est trop lisse
+  pour la recherche locale : ajouter ou retirer une arete ne change que
+  faiblement la moyenne des distances. Les conjectures spectrales
+  (`largest_eigenvalue`, `second_smallest_laplace_eigenvalue`) sont
+  desormais toutes refutees grace a l'installation de `scipy` (sans
+  laquelle `nx.laplacian_matrix` retournait 0 silencieusement).
 
 ## 5. Discussion scientifique
 
@@ -265,17 +277,26 @@ D'apres nos logs, les mutations les plus productives sont :
 
 ### 5.4 L'architecture FunSearch ameliore-t-elle l'heuristique initiale ?
 
-**Sur ce benchmark, l'amelioration est marginale** car notre heuristique
-statique etait deja bien specialisee. Sur un sous-benchmark *facile*
-(phase=template dominante), FunSearch converge vers le programme trivial
-`1.0 * violation` parce que les templates suffisent. Sur un sous-benchmark
-*difficile* (proximity, spectrales), aucune variante n'arrive a refuter
-plus que le baseline dans 5 s : la limitation est structurelle, pas
-heuristique.
+**Sur ce benchmark, FunSearch produit un score equivalent au statique
+en terme de refutations (80/100 dans les deux cas) avec une legere
+penalite de temps (+12 s sur 2 423 s).** Cela tient a trois raisons.
 
-Le gain potentiel apparait sur des conjectures *medium* (refutees par
-phase=search en 1–5 s), ou un meilleur score peut acceler la convergence.
-C'est sur ce regime que nous avons evolue le score final.
+1. **L'heuristique statique etait deja bien specialisee** par classes
+   d'invariants ; ses bonus pour les feuilles / aretes / densite couvrent
+   deja les cas que FunSearch redecouvre.
+2. **Le sous-benchmark facile fait converger FunSearch vers le programme
+   trivial** `1.0 * violation` parce que les templates suffisent ; le
+   score n'a aucune influence sur ces cas (early return des que
+   violation > 0).
+3. **Sur le sous-benchmark *difficile* (proximity, remoteness), aucune
+   variante n'arrive a refuter plus** dans 5 s : la limitation est
+   structurelle (le signal de violation est trop lisse), pas heuristique.
+
+Le gain potentiel se manifeste sur des conjectures *medium* (refutees
+par recherche locale en 1-5 s), ou le programme evolue
+`0.001 * n + 1.756 * violation` accelere la convergence sur le set
+d'entrainement (7/8 vs 6/8 pour la seed). C'est sur ce regime que nous
+avons evolue le score final retenu.
 
 ### 5.5 L'IA a-t-elle produit des idees utiles ?
 

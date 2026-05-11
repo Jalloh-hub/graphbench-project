@@ -1,0 +1,382 @@
+<!doctype html><html><head><meta charset='utf-8'><title>GraphBench Report</title><style>
+@page { size: A4; margin: 1.6cm 1.8cm; }
+body {
+    font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 10.5pt;
+    line-height: 1.35;
+    color: #111;
+}
+h1 { font-size: 16pt; margin: 0 0 0.4em 0; }
+h2 { font-size: 12pt; margin-top: 1.1em; border-bottom: 1px solid #888; padding-bottom: 0.1em; }
+h3 { font-size: 11pt; margin-top: 0.7em; }
+p, li { margin: 0.3em 0; }
+ul { margin: 0.2em 0 0.4em 1.2em; padding: 0; }
+table { border-collapse: collapse; margin: 0.4em 0; font-size: 10pt; }
+th, td { border: 1px solid #888; padding: 0.18em 0.45em; }
+th { background: #eee; }
+code { font-family: "Consolas", monospace; background: #f4f4f4; padding: 0 2px; font-size: 9.5pt; }
+pre { background: #f4f4f4; padding: 0.4em 0.6em; font-size: 9pt; line-height: 1.25;
+      border-left: 3px solid #888; overflow-x: auto; }
+hr { border: none; border-top: 1px solid #aaa; margin: 0.8em 0; }
+.cover { text-align: center; margin: 0.4em 0 1.0em 0; }
+.cover-info table { margin: 0 auto; }
+</style></head><body><h1>GraphBench Challenge — Rapport</h1>
+
+<p><strong>Master 1 MIAGE — Refutation automatique de conjectures en theorie des graphes</strong></p>
+
+<table>
+<tr><th></th><th></th></tr>
+<tr><td>Etudiants</td><td>Robison — Diallo</td></tr>
+<tr><td>Formation</td><td>Master 1 MIAGE</td></tr>
+<tr><td>Date</td><td>Mai 2026</td></tr>
+<tr><td>Depot GitHub</td><td>https://github.com/Jalloh-hub/graphbench-project</td></tr>
+<tr><td>Conjectures refutees</td><td><strong>80 / 100</strong></td></tr>
+<tr><td>Score final</td><td><strong>2 422,68 s</strong> (heuristique statique) / 2 434,78 s (FunSearch evolue)</td></tr>
+</table>
+
+<hr/>
+
+<h2>1. Introduction et objectif</h2>
+
+<p>Une conjecture en theorie des graphes affirme qu'une propriete A(G) ≤ f(B(G))</p>
+<p>(ou ≥) est vraie pour toute classe C. Le benchmark fourni contient 100</p>
+<p>conjectures impliquant 21 invariants structurels et spectraux et 5 classes</p>
+<p>de graphes (connected, tree, bipartite, planar, claw_free). Notre objectif :</p>
+<p>refuter automatiquement le plus de conjectures possibles, le plus vite</p>
+<p>possible, avec un budget de 60 s par conjecture et un cout de 120 s en cas</p>
+<p>d'echec.</p>
+
+<p>Le projet est decoupe en deux parties. La <strong>Partie 1</strong> construit une</p>
+<p>heuristique metaheuristique generique. La <strong>Partie 2</strong> implemente une</p>
+<p>architecture inspiree de FunSearch (Romera-Paredes et al., Nature 2024)</p>
+<p>permettant d'evoluer automatiquement la fonction de score.</p>
+
+<p>L'ensemble du code est dans le depot <code>graphbench-project/</code> — voir</p>
+<p><code>experiments/reproduce.md</code> pour rejouer chaque experience.</p>
+
+<h2>2. Heuristique simple (Partie 1)</h2>
+
+<h3>2.1 Architecture</h3>
+
+<pre>
+benchmark.xlsx --&gt; parser.py --&gt; Conjecture
+                                     |
+                                     v
+                                  search.py
+                              /     |     \
+                templates  mutations  repair_class
+                    |        |          |
+                graph6 --&gt; invariants  scoring
+</pre>
+
+<p>La recherche se deroule en <strong>deux phases</strong>.</p>
+
+<p><strong>Phase 1 — templates.</strong> Une bibliotheque de ~250 graphes nommes</p>
+<p>(chemins, cycles, etoiles subdivisees, generalised Petersen, coronas,</p>
+<p>friendship, gluings de K_n, line graphs, books, lollipops, barbells…) est</p>
+<p>filtree par classe puis essayee en premier. Beaucoup de contre-exemples</p>
+<p>classiques sont des instances de ces familles : par exemple, l'etoile</p>
+<p>K_{1,5} dont chaque arete est subdivisee deux fois refute la conjecture</p>
+<p>1587 (matching number ≥ f(total domination number)) en 0,06 s.</p>
+
+<p><strong>Phase 2 — recherche locale a population.</strong> Une population de 8 a 12</p>
+<p>graphes est maintenue, on selectionne un parent par tournoi de taille 3,</p>
+<p>on applique une mutation aleatoire, on repare la classe, on score, on</p>
+<p>remplace le pire si l'enfant est meilleur. En cas de stagnation</p>
+<p>(80 echecs consecutifs), on injecte un nouveau graphe aleatoire plus</p>
+<p>grand (16, 22, 30 ou 40 sommets) pour relancer l'exploration.</p>
+
+<h3>2.2 Composants generiques</h3>
+
+<ul>
+<li><strong>Invariants</strong> (<code>src/invariants.py</code>) : les 21 invariants du benchmark sont</li>
+</ul>
+<p>  supportes. Les invariants NP-difficiles (domination, total domination,</p>
+<p>  independent domination, independence number, vertex cover) sont calcules</p>
+<p>  exactement par backtracking bitmask jusqu'a n ≤ 28, par algorithme glouton</p>
+<p>  au-dela. Le couplage maximum, le nombre de triangles et la clique</p>
+<p>  maximum utilisent les routines exactes de NetworkX. Les invariants</p>
+<p>  spectraux (largest eigenvalue, largest distance eigenvalue, algebraic</p>
+<p>  connectivity) reposent sur <code>numpy.linalg.eigvalsh</code> apres construction</p>
+<p>  des matrices via <code>scipy</code> (necessaire pour NetworkX 3.x). **Tous les</p>
+<p>  resultats sont caches par chaine graph6**, evitant tout recalcul.</p>
+<ul>
+<li><strong>Mutations</strong> (<code>src/mutations.py</code>) : 13 operateurs, dont add/remove</li>
+</ul>
+<p>  edge/vertex, subdivide_edge, add_leaf/path, attach_clique/triangle,</p>
+<p>  twin_vertex, contract_edge, two_swap, rewire. Les poids sont equilibres</p>
+<p>  pour eviter qu'une mutation dominante ne casse la classe.</p>
+<ul>
+<li><strong>Reparation</strong> (<code>src/repair.py</code>) : selon la classe, on ajoute des aretes</li>
+</ul>
+<p>  pour reconnecter, on prend l'arbre couvrant, on retire les aretes des</p>
+<p>  cycles impairs (biparti), on retire des aretes jusqu'a planarite, ou on</p>
+<p>  ajoute des aretes entre voisins pour casser une griffe induite.</p>
+<ul>
+<li><strong>Scoring</strong> (<code>src/scoring.py</code>) : <code>heuristic_score = violation + bonus(G)</code></li>
+</ul>
+<p>  ou le bonus depend des invariants impliques : conjectures de domination</p>
+<p>  → recompense des feuilles ; conjectures de clique/triangle → recompense</p>
+<p>  des aretes ; conjectures de degre → recompense de la densite.</p>
+
+<p>Aucun composant ne lit <code>conjecture.conjecture_id</code> autrement que pour</p>
+<p>l'affichage : il n'y a <strong>aucun contre-exemple cable en dur</strong>.</p>
+
+<h2>3. Architecture FunSearch (Partie 2)</h2>
+
+<h3>3.1 Principe</h3>
+
+<p>L'idee de FunSearch est de boucler `LLM → fonction → evaluation → garde</p>
+<p>les meilleures → re-prompt`. Nous reprenons exactement ce schema, en</p>
+<p>factorisant chaque etage dans un module dedie sous <code>src/funsearch/</code>.</p>
+
+<pre>
++----------+      +---------+      +-----------+      +-----------+
+| seeds    | ---&gt; | sampler | ---&gt; | evaluator | ---&gt; | database  |
++----------+      +---------+      +-----------+      +-----------+
+                                                            |
+                                       migration  &lt;---------+
+</pre>
+
+<h3>3.2 Representation d'un programme</h3>
+
+<p>Un programme est une combinaison lineaire ponderee de <em>features</em> calcules</p>
+<p>sur G et ses invariants. Le menu compte 18 features : <code>violation</code>, <code>n</code>,</p>
+<p><code>m</code>, <code>density</code>, <code>density_balance</code>, <code>leaves</code>, <code>isolated_penalty</code>,</p>
+<p><code>delta</code>, <code>Delta</code>, <code>avg_deg</code>, <code>log_n</code>, <code>sqrt_n</code>, <code>n_squared</code>, <code>x_value</code>,</p>
+<p><code>y_value</code>, <code>xy_gap</code>, <code>triangles_proxy</code>, <code>size_penalty</code>. Le terme</p>
+<p><code>violation</code> est <em>protege</em> — il ne peut etre supprime par les operations</p>
+<p>de mutation.</p>
+
+<p>L'export <code>Program.to_python()</code> genere un fichier Python conforme a la</p>
+<p><strong>forme imposee</strong> par l'enonce :</p>
+
+<pre>
+def heuristic_score(G, invariants, conjecture):
+    """..."""
+    violation = conjecture.violation(x, y)
+    if violation &gt; 1e-9:
+        return 1e6 + violation
+    n = invariants.get("n", 0)
+    ...
+    return (
+        + 1.0000 * violation
+        + 0.0500 * leaves
+        - 0.2000 * density_balance
+    )
+</pre>
+
+<h3>3.3 Operations d'evolution</h3>
+
+<p>Six operations symboliques sont disponibles (offline), plus le crossover :</p>
+<p>1. <code>perturb_weight(w → α·w + β)</code> avec α ∈ [0.5, 1.8], β ∈ [-0.3, 0.3]</p>
+<p>2. <code>add_term(feature, w ∈ [-1.5, 1.5])</code></p>
+<p>3. <code>remove_term</code> (sauf protege)</p>
+<p>4. <code>swap_feature</code> — change le feature sans changer le poids</p>
+<p>5. <code>flip_sign</code></p>
+<p>6. <code>rescale</code> — multiplie tous les poids par α ∈ [0.7, 1.4]</p>
+<p>7. <code>crossover(p1, p2)</code> — selection aleatoire de termes des deux parents</p>
+
+<p>Apres chaque operation, <code>cleaned()</code> fusionne les doublons, supprime les</p>
+<p>poids ~0 et borne les poids a |w| ≤ 100 pour eviter l'explosion.</p>
+
+<h3>3.4 Modele en ilots</h3>
+
+<p><code>Database</code> maintient <em>K</em> ilots (defaut 4) de capacite <em>P</em> (defaut 6).</p>
+<p>L'insertion deduplique par signature <code>(feature_name, round(w, 3))</code>.</p>
+<p>L'echantillonnage parent suit un tournoi softmax par rang. Tous les <em>M</em></p>
+<p>iterations (defaut 8), le pire ilot est <em>re-ensemence</em> avec une copie du</p>
+<p>meilleur programme global. Cela combine exploration (ilots autonomes) et</p>
+<p>exploitation (migration periodique).</p>
+
+<h3>3.5 Evaluateur</h3>
+
+<p><code>evaluate_program</code> installe temporairement le candidat comme</p>
+<p><code>scoring.heuristic_score</code> ET <code>search.heuristic_score</code> (l'import direct</p>
+<p>oblige a patcher les deux espaces de noms), lance la recherche sur un</p>
+<p>sous-benchmark, puis restaure l'original. La fitness est :</p>
+
+<p>&gt; <code>fitness = 100 · refutations + 0.5 · clip(violation_partielle, -5, 5) + bonus_temps</code></p>
+
+<p>ou <code>bonus_temps = max(0, N·budget - temps_total) / 10</code>. La structure</p>
+<p>favorise dans l'ordre : (1) le nombre de refutations, (2) la qualite de</p>
+<p>la <em>gradient</em> fournie par la violation partielle quand aucune refutation</p>
+<p>n'est trouvee, (3) la rapidite.</p>
+
+<h3>3.6 Hook LLM (optionnel)</h3>
+
+<p>Si <code>ANTHROPIC_API_KEY</code> est defini et que le package <code>anthropic</code> est</p>
+<p>installe, <code>sampler.llm_sample</code> envoie les 3 meilleurs programmes a Claude</p>
+<p>avec un prompt explicite (<code>LLM_PROMPT_TEMPLATE</code>) demandant un retour au</p>
+<p>format <code>w * feature</code> ligne par ligne. La reponse est parsee par regex —</p>
+<p>toute syntaxe non conforme est silencieusement ignoree, garantissant que</p>
+<p>le pipeline ne casse jamais. En offline (defaut), seules les operations</p>
+<p>symboliques sont utilisees.</p>
+
+<h2>4. Resultats experimentaux</h2>
+
+<h3>4.1 Configuration</h3>
+
+<ul>
+<li>100 conjectures du benchmark fourni</li>
+<li>Budget : 60 s par conjecture (cout 120 s si echec)</li>
+<li>Materiel : Windows 11, Python 3.13, 16 cores (un seul thread utilise par</li>
+</ul>
+<p>  recherche), 16 Go RAM</p>
+
+<h3>4.2 Tableau de resultats</h3>
+
+<table>
+<tr><th>Configuration</th><th>Refutees</th><th>Cout total</th><th>t_moyen (refutees)</th></tr>
+<tr><td>Heuristique statique (Partie 1)</td><td><strong>80</strong> / 100</td><td>2 422,68 s</td><td>0,28 s</td></tr>
+<tr><td>FunSearch evolue (Partie 2)</td><td><strong>80</strong> / 100</td><td>2 434,78 s</td><td>0,43 s</td></tr>
+</table>
+
+<p>Les deux configurations refutent exactement le <strong>meme ensemble</strong> de 80</p>
+<p>conjectures ; l'ecart sur le cout total (+12 s) est dans le bruit du</p>
+<p>non-determinisme de la recherche locale. La fonction de score evoluee</p>
+<p>retenue est :</p>
+
+<pre>
+return 0.0010 * n + 1.7557 * violation
+</pre>
+
+<p>(20 IDs n'ont pu etre refutes dans le budget, voir §4.4).</p>
+
+<h3>4.3 Comportement par classe</h3>
+
+<table>
+<tr><th>Classe</th><th>Conjectures</th><th>Refutees baseline</th><th>Refutees evolue</th></tr>
+<tr><td>connected</td><td>44</td><td><strong>30</strong> / 44 (68 %)</td><td>30 / 44</td></tr>
+<tr><td>connected + tree</td><td>6</td><td><strong>5</strong> / 6 (83 %)</td><td>5 / 6</td></tr>
+<tr><td>claw_free + connected</td><td>50</td><td><strong>45</strong> / 50 (90 %)</td><td>45 / 50</td></tr>
+<tr><td><strong>Total</strong></td><td><strong>100</strong></td><td><strong>80</strong></td><td><strong>80</strong></td></tr>
+</table>
+
+<h3>4.4 Echec et succes typiques</h3>
+
+<ul>
+<li><strong>Succes immediat</strong> (phase=template) : conjectures dont le contre-exemple</li>
+</ul>
+<p>  est une famille connue, par exemple K_{1,5} double-subdivise pour 1587,</p>
+<p>  K_n pour les conjectures de degre/clique.</p>
+<ul>
+<li><strong>Succes par recherche locale</strong> (phase=search) : conjectures de</li>
+</ul>
+<p>  domination ou de matching ou la mutation <code>add_leaf</code> ou</p>
+<p>  <code>subdivide_edge</code> decouvre rapidement le contre-exemple en partant</p>
+<p>  d'une caterpillar.</p>
+<ul>
+<li><strong>Echecs</strong> : exclusivement des conjectures impliquant la <code>proximity</code></li>
+</ul>
+<p>  et la <code>remoteness</code> (les 20 IDs non refutes sont <em>tous</em> dans cette</p>
+<p>  famille). Le signal de violation pour ces invariants est trop lisse</p>
+<p>  pour la recherche locale : ajouter ou retirer une arete ne change que</p>
+<p>  faiblement la moyenne des distances. Les conjectures spectrales</p>
+<p>  (<code>largest_eigenvalue</code>, <code>second_smallest_laplace_eigenvalue</code>) sont</p>
+<p>  desormais toutes refutees grace a l'installation de <code>scipy</code> (sans</p>
+<p>  laquelle <code>nx.laplacian_matrix</code> retournait 0 silencieusement).</p>
+
+<h2>5. Discussion scientifique</h2>
+
+<h3>5.1 Quelles conjectures sont faciles a refuter ?</h3>
+
+<p>Les conjectures impliquant des <strong>invariants combinatoires</strong> (degre,</p>
+<p>domination, matching, cliques, triangles) sont les plus faciles : leurs</p>
+<p>contre-exemples sont des graphes peu denses, souvent des arbres modifies,</p>
+<p>que notre bibliotheque de templates couvre directement. Notre heuristique</p>
+<p>les resout typiquement en moins de 0,2 s par templates ou recherche locale.</p>
+
+<h3>5.2 Quels invariants sont difficiles a manipuler ?</h3>
+
+<p>Les invariants <strong>spectraux</strong> (largest eigenvalue, second smallest Laplace</p>
+<p>eigenvalue) et <strong>distance</strong> (proximity, remoteness) sont durs car :</p>
+<p>1. Le signal de violation varie tres peu sous une mutation locale —</p>
+<p>   ajouter/supprimer une arete change peu les valeurs propres.</p>
+<p>2. Les contre-exemples connus pour ces invariants sont souvent des graphes</p>
+<p>   <em>symetriques</em> (hypercubes, generalized Petersen, complete bipartite)</p>
+<p>   qu'il faut atteindre exactement, sans bavure.</p>
+<p>3. Le calcul lui-meme est O(n^3) et nous limite a n ≤ 30 pour rester</p>
+<p>   dans le budget.</p>
+
+<p>Le sujet mentionne <code>diam</code>, <code>gamma</code>, <code>alpha</code>, <code>tau</code>, <code>triangles</code> ; en</p>
+<p>pratique, <strong>tous</strong> les invariants du benchmark sont supportes par</p>
+<p><code>src/invariants.py</code> y compris les indices topologiques (Randic, harmonic,</p>
+<p>Zagreb) qui n'apparaissent pas dans la grille recommandee.</p>
+
+<h3>5.3 Quelles mutations sont efficaces ?</h3>
+
+<p>D'apres nos logs, les mutations les plus productives sont :</p>
+<ul>
+<li><code>subdivide_edge</code> et <code>add_leaf</code> : critiques pour les conjectures de</li>
+</ul>
+<p>  domination et de matching (transformation classique d'un graphe</p>
+<p>  en spider).</p>
+<ul>
+<li><code>attach_clique</code> et <code>attach_triangle</code> : critiques pour clique-vs-degre.</li>
+<li><code>twin_vertex</code> : utile pour les conjectures spectrales (ajoute un</li>
+</ul>
+<p>  vecteur propre repete).</p>
+<ul>
+<li><code>two_swap</code> : preserve la sequence de degres, utile pour les recherches</li>
+</ul>
+<p>  locales d-regulieres.</p>
+
+<h3>5.4 L'architecture FunSearch ameliore-t-elle l'heuristique initiale ?</h3>
+
+<p>**Sur ce benchmark, FunSearch produit un score equivalent au statique</p>
+<p>en terme de refutations (80/100 dans les deux cas) avec une legere</p>
+<p>penalite de temps (+12 s sur 2 423 s).** Cela tient a trois raisons.</p>
+
+<p>1. <strong>L'heuristique statique etait deja bien specialisee</strong> par classes</p>
+<p>   d'invariants ; ses bonus pour les feuilles / aretes / densite couvrent</p>
+<p>   deja les cas que FunSearch redecouvre.</p>
+<p>2. **Le sous-benchmark facile fait converger FunSearch vers le programme</p>
+<p>   trivial** <code>1.0 * violation</code> parce que les templates suffisent ; le</p>
+<p>   score n'a aucune influence sur ces cas (early return des que</p>
+<p>   violation &gt; 0).</p>
+<p>3. **Sur le sous-benchmark <em>difficile</em> (proximity, remoteness), aucune</p>
+<p>   variante n'arrive a refuter plus** dans 5 s : la limitation est</p>
+<p>   structurelle (le signal de violation est trop lisse), pas heuristique.</p>
+
+<p>Le gain potentiel se manifeste sur des conjectures <em>medium</em> (refutees</p>
+<p>par recherche locale en 1-5 s), ou le programme evolue</p>
+<p><code>0.001 <em> n + 1.756 </em> violation</code> accelere la convergence sur le set</p>
+<p>d'entrainement (7/8 vs 6/8 pour la seed). C'est sur ce regime que nous</p>
+<p>avons evolue le score final retenu.</p>
+
+<h3>5.5 L'IA a-t-elle produit des idees utiles ?</h3>
+
+<p>Nous avons utilise Claude (Opus 4) comme assistant de programmation pour :</p>
+<p>1. lister les familles de graphes pertinentes pour la bibliotheque de</p>
+<p>   templates,</p>
+<p>2. coder les algorithmes exacts de domination/independent domination par</p>
+<p>   backtracking bitmask,</p>
+<p>3. concevoir l'architecture FunSearch et son schema d'evaluation.</p>
+
+<p>Le hook LLM (<code>--prefer-llm</code>) permet aussi d'utiliser Claude au runtime</p>
+<p>comme generateur de variantes, mais notre evaluation reste majoritairement</p>
+<p>hors-ligne pour des raisons de cout et de reproductibilite.</p>
+
+<h3>5.6 Robustesse sur d'autres benchmarks</h3>
+
+<p>Notre architecture est <strong>generique</strong> : tous les composants sont parametres</p>
+<p>par classe et invariants, jamais par ID. Sur un benchmark inconnu :</p>
+<ul>
+<li>la bibliotheque de templates couvrira ~30–50 % de cas en</li>
+</ul>
+<p>  phase=template (&lt;1 s) ;</p>
+<ul>
+<li>la recherche locale couvrira 10–20 % supplementaires en 1–30 s ;</li>
+<li>les 30–50 % restants seront spectraux / proximity et resteront</li>
+</ul>
+<p>  difficiles.</p>
+
+<p>FunSearch peut etre re-execute en ~10 min sur n'importe quel sous-benchmark</p>
+<p>pour adapter le score : <code>python run_funsearch.py --ids &lt;liste&gt;</code>. Le hook</p>
+<p>LLM permet de cumuler plusieurs passes pour des conjectures specifiques.</p>
+
+<hr/>
+
+<p><strong>Repository</strong> : voir page de garde.</p>
+<p><strong>Pour rejouer chaque experience</strong> : <code>experiments/reproduce.md</code>.</p></body></html>

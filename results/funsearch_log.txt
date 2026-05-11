@@ -1,0 +1,63 @@
+=== FunSearch evolution start ===
+benchmark=benchmark/benchmark.xlsx  iterations=25  sub_size=10  budget=3.0s/conj  islands=4  prefer_llm=False
+Sub-benchmark: 8 conjectures, IDs=[1566, 1708, 6574, 6903, 5381, 4288, 3961, 5421]
+  seed #0: fitness=600.54  refuted=6/8  time=13.7s  |terms|=1
+  seed #1: fitness=299.90  refuted=3/8  time=18.9s  |terms|=5
+  seed #2: fitness=400.03  refuted=4/8  time=18.1s  |terms|=6
+  seed #3: fitness=499.12  refuted=5/8  time=15.5s  |terms|=6
+  seed #4: fitness=399.76  refuted=4/8  time=19.1s  |terms|=4
+
+--- Evolution loop ---
+[1/25] island=1 [KEPT] fitness=299.49  refuted=3/8  time=18.4s  |terms|=5
+[2/25] island=3 [rejected] fitness=86.76  refuted=1/8  time=22.5s  |terms|=6
+[3/25] island=2 [rejected] fitness=194.85  refuted=2/8  time=19.6s  |terms|=6
+[4/25] island=0 [rejected] fitness=399.93  refuted=4/8  time=19.6s  |terms|=2
+[5/25] island=2 [ACCEPTED] fitness=700.78  refuted=7/8  time=11.3s  |terms|=2
+[6/25] island=0 [rejected] fitness=395.03  refuted=4/8  time=16.3s  |terms|=5
+[7/25] island=2 [rejected] fitness=600.46  refuted=6/8  time=13.8s  |terms|=2
+[8/25] island=3 [ACCEPTED] fitness=499.84  refuted=5/8  time=14.8s  |terms|=6
+  -> migration: worst island re-seeded with best program
+  island 0: best fitness=600.540 refuted=6 time=13.7s |terms|=1
+  island 1: best fitness=700.779 refuted=7 time=11.3s |terms|=2
+  island 2: best fitness=700.779 refuted=7 time=11.3s |terms|=2
+  island 3: best fitness=499.845 refuted=5 time=14.8s |terms|=6
+[9/25] island=2 [rejected] fitness=500.53  refuted=5/8  time=13.7s  |terms|=2
+[10/25] island=0 [rejected] fitness=300.15  refuted=3/8  time=16.5s  |terms|=2
+[11/25] island=2 [rejected] fitness=500.62  refuted=5/8  time=12.8s  |terms|=2
+[12/25] island=0 [ACCEPTED] fitness=600.60  refuted=6/8  time=13.1s  |terms|=1
+[13/25] island=0 [rejected] fitness=296.76  refuted=3/8  time=29.0s  |terms|=2
+[14/25] island=1 [rejected] fitness=199.45  refuted=2/8  time=23.0s  |terms|=2
+[15/25] island=1 [rejected] fitness=190.07  refuted=2/8  time=21.9s  |terms|=3
+[16/25] island=1 [rejected] fitness=600.79  refuted=6/8  time=11.1s  |terms|=2
+  -> migration: worst island re-seeded with best program
+  island 0: best fitness=600.596 refuted=6 time=13.1s |terms|=1
+  island 1: best fitness=700.779 refuted=7 time=11.3s |terms|=2
+  island 2: best fitness=700.779 refuted=7 time=11.3s |terms|=2
+  island 3: best fitness=700.779 refuted=7 time=11.3s |terms|=2
+[17/25] island=1 [rejected] fitness=190.46  refuted=2/8  time=20.1s  |terms|=3
+[18/25] island=3 [rejected] fitness=300.25  refuted=3/8  time=16.6s  |terms|=2
+[19/25] island=3 [rejected] fitness=500.27  refuted=5/8  time=16.1s  |terms|=2
+[20/25] island=1 [rejected] fitness=600.64  refuted=6/8  time=12.0s  |terms|=2
+[21/25] island=3 [rejected] fitness=297.39  refuted=3/8  time=17.7s  |terms|=3
+[22] island=3 (duplicate, skipped)
+[23/25] island=3 [rejected] fitness=500.59  refuted=5/8  time=13.2s  |terms|=2
+[24/25] island=0 [ACCEPTED] fitness=700.93  refuted=7/8  time=9.7s  |terms|=2
+  -> migration: worst island re-seeded with best program
+  island 0: best fitness=700.933 refuted=7 time=9.7s |terms|=2
+  island 1: best fitness=700.933 refuted=7 time=9.7s |terms|=2
+  island 2: best fitness=700.779 refuted=7 time=11.3s |terms|=2
+  island 3: best fitness=700.779 refuted=7 time=11.3s |terms|=2
+[25] island=3 (duplicate, skipped)
+
+=== Evolution done in 468.6s ===
+  island 0: best fitness=700.933 refuted=7 time=9.7s |terms|=2
+  island 1: best fitness=700.933 refuted=7 time=9.7s |terms|=2
+  island 2: best fitness=700.779 refuted=7 time=11.3s |terms|=2
+  island 3: best fitness=700.779 refuted=7 time=11.3s |terms|=2
+
+Best program: fitness=700.93  refuted=7/8  time=9.7s
+Terms:
+  + 0.0010 * n
+  + 1.7557 * violation
+
+Wrote evolved score to results/evolved_score.py

@@ -18,9 +18,34 @@ python main.py --time 120            # budget temps personnalise
 # Partie 2 — FunSearch : on evolue heuristic_score puis on relance avec
 python run_funsearch.py              # 40 iterations, sortie -> results/evolved_score.py
 python main.py --score evolved       # utilise results/evolved_score.py
+
+# Validation des contre-exemples
+python validate.py                   # par defaut: results_counterexamples.xlsx
+python validate.py results/baseline_static.xlsx
 ```
 
 Les contre-exemples sont exportés dans `results_counterexamples.xlsx`.
+
+## Refaire les tests / experiences
+
+Le pas-a-pas complet est dans `experiments/reproduce.md`. Resume :
+
+| Commande | Sortie | Duree |
+|---|---|---|
+| `python main.py --time 60 --output results/baseline_static.xlsx` | benchmark Partie 1 | ~90 min |
+| `python run_funsearch.py --ids 1566,1708,6574,6903,5381,4288,3961,5421 --iterations 25 --budget 3.0` | evolution + `results/evolved_score.py` | ~10 min |
+| `python main.py --time 60 --score evolved --output results/evolved_full.xlsx` | benchmark Partie 2 | ~90 min |
+| `python validate.py results/baseline_static.xlsx` | verification mathematique | ~1 min |
+| `python experiments/compare.py results/baseline_static.xlsx results/evolved_full.xlsx` | tableau comparatif | <1 min |
+
+Pour un sanity check rapide (~5 min) :
+
+```bash
+python main.py --limit 10 --time 10 --output results/quick_baseline.xlsx
+python run_funsearch.py --sub-size 6 --iterations 12 --budget 2.0
+python main.py --limit 10 --time 10 --score evolved --output results/quick_evolved.xlsx
+python validate.py results/quick_evolved.xlsx
+```
 
 ## Architecture
 

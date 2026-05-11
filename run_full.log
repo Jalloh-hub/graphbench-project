@@ -1,0 +1,305 @@
+
+[1/100] ID=886  triangle_number <= f(maximum_degree)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=5.0000  n=16  maximum_degree=6  triangle_number=40  phase=template  evals=20  t=0.02s
+
+[2/100] ID=980  clique_number <= f(average_degree)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=0.0682  n=11  average_degree=2.3636363636363638  clique_number=4  phase=search  evals=274  t=0.21s
+
+[3/100] ID=981  clique_number <= f(average_degree)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=0.1111  n=12  average_degree=2.3333333333333335  clique_number=4  phase=search  evals=263  t=0.20s
+
+[4/100] ID=1177  average_degree >= f(clique_number)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=0.0923  n=13  clique_number=4  average_degree=2.3076923076923075  phase=search  evals=267  t=0.20s
+
+[5/100] ID=1178  average_degree >= f(clique_number)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=0.0364  n=11  clique_number=4  average_degree=2.3636363636363638  phase=search  evals=289  t=0.23s
+
+[6/100] ID=1191  minimum_degree <= f(clique_number)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=1.5695  n=14  clique_number=2  minimum_degree=7  phase=template  evals=25  t=0.03s
+
+[7/100] ID=1466  independent_domination_number <= f(domination_number)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=0.7724  n=13  domination_number=2  independent_domination_number=6  phase=template  evals=17  t=0.06s
+
+[8/100] ID=1566  independence_number >= f(total_domination_number)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=1.0000  n=35  total_domination_number=19  independence_number=17  phase=search  evals=269  t=1.66s
+
+[9/100] ID=1587  matching_number >= f(total_domination_number)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=1.0000  n=22  total_domination_number=14  matching_number=8  phase=template  evals=15  t=0.06s
+
+[10/100] ID=1588  matching_number >= f(total_domination_number)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=3.0000  n=19  total_domination_number=12  matching_number=7  phase=template  evals=14  t=0.04s
+
+[11/100] ID=1600  vertex_cover_number >= f(total_domination_number)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=1.0000  n=22  total_domination_number=14  vertex_cover_number=8  phase=template  evals=10  t=0.04s
+
+[12/100] ID=1601  vertex_cover_number >= f(total_domination_number)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=1.0000  n=13  total_domination_number=8  vertex_cover_number=5  phase=template  evals=25  t=0.16s
+
+[13/100] ID=1708  total_domination_number <= f(independence_number)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=1.0000  n=40  independence_number=20  total_domination_number=22  phase=search  evals=338  t=4.97s
+
+[14/100] ID=1880  independent_domination_number <= f(vertex_cover_number)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=2.0000  n=14  vertex_cover_number=2  independent_domination_number=7  phase=template  evals=14  t=0.03s
+
+[15/100] ID=1891  total_domination_number <= f(vertex_cover_number)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=0.5000  n=16  vertex_cover_number=6  total_domination_number=10  phase=template  evals=14  t=0.10s
+
+[16/100] ID=2041  matching_number >= f(independent_domination_number)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=0.2500  n=12  independent_domination_number=6  matching_number=2  phase=template  evals=36  t=0.06s
+
+[17/100] ID=2051  vertex_cover_number >= f(independent_domination_number)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=0.5000  n=14  independent_domination_number=7  vertex_cover_number=2  phase=template  evals=4  t=0.01s
+
+[18/100] ID=2117  independent_domination_number <= f(matching_number)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=0.7724  n=12  matching_number=4  independent_domination_number=6  phase=template  evals=31  t=0.06s
+
+[19/100] ID=2120  total_domination_number <= f(matching_number)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=0.5000  n=16  matching_number=6  total_domination_number=10  phase=template  evals=3  t=0.01s
+
+[20/100] ID=2121  total_domination_number <= f(matching_number)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=1.0000  n=13  matching_number=5  total_domination_number=8  phase=template  evals=2  t=0.04s
+
+[21/100] ID=4247  independent_domination_number <= f(diameter)  classes=['connected', 'tree']
+  -> COUNTER-EXAMPLE  v=1.0000  n=12  diameter=3  independent_domination_number=6  phase=template  evals=4  t=0.01s
+
+[22/100] ID=4668  independent_domination_number <= f(vertex_cover_number)  classes=['connected', 'tree']
+  -> COUNTER-EXAMPLE  v=0.7724  n=12  vertex_cover_number=4  independent_domination_number=6  phase=template  evals=5  t=0.01s
+
+[23/100] ID=4712  diameter >= f(independent_domination_number)  classes=['connected', 'tree']
+  -> COUNTER-EXAMPLE  v=0.2500  n=13  independent_domination_number=6  diameter=3  phase=template  evals=17  t=0.03s
+
+[24/100] ID=5952  independence_number <= f(diameter)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=1.0000  n=25  diameter=2  independence_number=5  phase=template  evals=11  t=0.02s
+
+[25/100] ID=5994  domination_number <= f(radius)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=0.4867  n=12  radius=4  domination_number=4  phase=template  evals=37  t=0.05s
+
+[26/100] ID=5996  total_domination_number <= f(radius)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=0.8867  n=16  radius=4  total_domination_number=6  phase=search  evals=93  t=0.14s
+
+[27/100] ID=5998  independence_number <= f(radius)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=1.2010  n=28  radius=3  independence_number=7  phase=search  evals=89  t=0.11s
+
+[28/100] ID=6000  independent_domination_number <= f(radius)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=0.4867  n=16  radius=4  independent_domination_number=4  phase=template  evals=10  t=0.02s
+
+[29/100] ID=6179  average_degree >= f(maximum_degree)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=0.0921  n=19  maximum_degree=6  average_degree=3.1578947368421053  phase=search  evals=98  t=0.06s
+
+[30/100] ID=6180  average_degree >= f(maximum_degree)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=0.0556  n=12  maximum_degree=4  average_degree=2.1666666666666665  phase=search  evals=96  t=0.09s
+
+[31/100] ID=6181  average_degree >= f(maximum_degree)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=0.2778  n=14  maximum_degree=8  average_degree=4.0  phase=search  evals=111  t=0.08s
+
+[32/100] ID=6182  average_degree >= f(maximum_degree)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=0.2125  n=14  maximum_degree=5  average_degree=2.4285714285714284  phase=search  evals=159  t=0.12s
+
+[33/100] ID=6267  maximum_degree <= f(average_degree)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=0.1429  n=12  average_degree=3.1666666666666665  maximum_degree=6  phase=search  evals=147  t=0.09s
+
+[34/100] ID=6268  maximum_degree <= f(average_degree)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=0.0500  n=10  average_degree=2.2  maximum_degree=4  phase=search  evals=121  t=0.07s
+
+[35/100] ID=6269  maximum_degree <= f(average_degree)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=0.0432  n=10  average_degree=2.2  maximum_degree=4  phase=search  evals=120  t=0.07s
+
+[36/100] ID=6272  clique_number <= f(average_degree)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=0.0800  n=10  average_degree=2.4  clique_number=4  phase=search  evals=102  t=0.07s
+
+[37/100] ID=6278  clique_number <= f(average_degree)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=0.0539  n=19  average_degree=2.9473684210526314  clique_number=6  phase=search  evals=119  t=0.16s
+
+[38/100] ID=6352  average_degree >= f(clique_number)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=0.1111  n=12  clique_number=4  average_degree=2.3333333333333335  phase=search  evals=92  t=0.07s
+
+[39/100] ID=6574  independence_number <= f(total_domination_number)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=1.0000  n=33  total_domination_number=13  independence_number=15  phase=search  evals=181  t=1.85s
+
+[40/100] ID=6582  matching_number >= f(total_domination_number)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=1.0000  n=29  total_domination_number=16  matching_number=14  phase=search  evals=87  t=0.12s
+
+[41/100] ID=6903  total_domination_number <= f(matching_number)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=1.0000  n=29  matching_number=14  total_domination_number=16  phase=search  evals=145  t=0.52s
+
+[42/100] ID=688  proximity >= f(density)  classes=['connected']
+  -> NO COUNTER-EXAMPLE   best v=-0.3944  evals=7148  t=60.00s
+
+[43/100] ID=713  remoteness >= f(density)  classes=['connected']
+  -> NO COUNTER-EXAMPLE   best v=-0.2204  evals=11345  t=60.00s
+
+[44/100] ID=737  second_smallest_laplace_eigenvalue >= f(density)  classes=['connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=252  t=0.27s
+
+[45/100] ID=1021  triangle_number >= f(average_degree)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=2.0455  n=11  average_degree=5.090909090909091  triangle_number=0  phase=template  evals=4  t=0.02s
+
+[46/100] ID=1337  average_degree <= f(triangle_number)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=1.4615  n=13  triangle_number=0  average_degree=6.461538461538462  phase=template  evals=23  t=0.05s
+
+[47/100] ID=1591  proximity >= f(total_domination_number)  classes=['connected']
+  -> NO COUNTER-EXAMPLE   best v=-0.6360  evals=4930  t=60.00s
+
+[48/100] ID=1729  proximity >= f(independence_number)  classes=['connected']
+  -> NO COUNTER-EXAMPLE   best v=-0.6800  evals=4810  t=60.02s
+
+[49/100] ID=1793  second_smallest_laplace_eigenvalue >= f(independence_number)  classes=['connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=252  t=1.56s
+
+[50/100] ID=1892  total_domination_number <= f(vertex_cover_number)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=2.0000  n=16  vertex_cover_number=6  total_domination_number=10  phase=template  evals=23  t=0.10s
+
+[51/100] ID=1917  proximity >= f(vertex_cover_number)  classes=['connected']
+  -> NO COUNTER-EXAMPLE   best v=-0.6308  evals=7661  t=60.00s
+
+[52/100] ID=1919  proximity >= f(vertex_cover_number)  classes=['connected']
+  -> NO COUNTER-EXAMPLE   best v=-0.7168  evals=7547  t=60.01s
+
+[53/100] ID=2129  proximity >= f(matching_number)  classes=['connected']
+  -> NO COUNTER-EXAMPLE   best v=-0.6308  evals=8519  t=60.00s
+
+[54/100] ID=2131  proximity >= f(matching_number)  classes=['connected']
+  -> NO COUNTER-EXAMPLE   best v=-0.7168  evals=8522  t=60.00s
+
+[55/100] ID=2252  total_domination_number <= f(randic_index)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=0.1301  n=16  randic_index=7.616672736016929  total_domination_number=10  phase=template  evals=34  t=0.10s
+
+[56/100] ID=2882  independent_domination_number <= f(second_zagreb_index)  classes=['connected']
+  -> COUNTER-EXAMPLE  v=3.2500  n=36  second_zagreb_index=196  independent_domination_number=21  phase=template  evals=19  t=0.04s
+
+[57/100] ID=3144  total_domination_number >= f(proximity)  classes=['connected']
+  -> NO COUNTER-EXAMPLE   best v=-7.7778  evals=3820  t=855.73s
+
+[58/100] ID=3157  matching_number >= f(proximity)  classes=['connected']
+  -> NO COUNTER-EXAMPLE   best v=-27.3333  evals=918  t=11806.52s
+
+[59/100] ID=3191  vertex_cover_number >= f(proximity)  classes=['connected']
+  -> NO COUNTER-EXAMPLE   best v=-9.1111  evals=2776  t=34414.75s
+
+[60/100] ID=3193  vertex_cover_number >= f(proximity)  classes=['connected']
+  -> NO COUNTER-EXAMPLE   best v=-27.3333  evals=10450  t=60.00s
+
+[61/100] ID=3368  matching_number >= f(remoteness)  classes=['connected']
+  -> NO COUNTER-EXAMPLE   best v=-2.0287  evals=6587  t=60.00s
+
+[62/100] ID=3384  vertex_cover_number >= f(remoteness)  classes=['connected']
+  -> NO COUNTER-EXAMPLE   best v=-2.0287  evals=2889  t=60.00s
+
+[63/100] ID=3550  triangle_number <= f(largest_eigenvalue)  classes=['connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=252  t=1.08s
+
+[64/100] ID=3961  average_degree <= f(second_smallest_laplace_eigenvalue)  classes=['connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=252  t=1.08s
+
+[65/100] ID=3979  independence_number >= f(second_smallest_laplace_eigenvalue)  classes=['connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=252  t=1.07s
+
+[66/100] ID=4288  second_smallest_laplace_eigenvalue >= f(diameter)  classes=['connected', 'tree']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=89  t=0.58s
+
+[67/100] ID=5381  remoteness >= f(proximity)  classes=['connected', 'tree']
+  -> COUNTER-EXAMPLE  v=0.4785  n=2  proximity=1.0  remoteness=1.0  phase=search  evals=161  t=0.76s
+
+[68/100] ID=5421  domination_number >= f(remoteness)  classes=['connected', 'tree']
+  -> NO COUNTER-EXAMPLE   best v=-0.9845  evals=4127  t=60.09s
+
+[69/100] ID=5968  proximity >= f(diameter)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-0.6493  evals=1275  t=60.01s
+
+[70/100] ID=5983  second_smallest_laplace_eigenvalue >= f(diameter)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=81  t=0.21s
+
+[71/100] ID=6011  remoteness >= f(radius)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-0.4382  evals=8875  t=60.01s
+
+[72/100] ID=6013  remoteness >= f(radius)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-0.1159  evals=2937  t=60.00s
+
+[73/100] ID=6020  second_smallest_laplace_eigenvalue >= f(radius)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=81  t=0.10s
+
+[74/100] ID=6124  remoteness <= f(density)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=5.4983  n=12  density=0.16666666666666666  remoteness=6.0  phase=template  evals=3  t=0.02s
+
+[75/100] ID=6270  maximum_degree <= f(average_degree)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=0.8223  n=18  average_degree=12.555555555555555  maximum_degree=15  phase=search  evals=84  t=0.13s
+
+[76/100] ID=6351  maximum_degree <= f(clique_number)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=5.5638  n=18  clique_number=10  maximum_degree=16  phase=search  evals=88  t=0.22s
+
+[77/100] ID=6466  largest_eigenvalue <= f(triangle_number)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=81  t=0.10s
+
+[78/100] ID=6472  largest_eigenvalue <= f(triangle_number)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=81  t=0.09s
+
+[79/100] ID=6617  second_smallest_laplace_eigenvalue >= f(total_domination_number)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=82  t=0.15s
+
+[80/100] ID=7205  second_zagreb_index >= f(first_zagreb_index)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=297.6923  n=15  first_zagreb_index=540  second_zagreb_index=1620  phase=template  evals=8  t=0.03s
+
+[81/100] ID=7206  second_zagreb_index >= f(first_zagreb_index)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=26.8667  n=16  first_zagreb_index=338  second_zagreb_index=836  phase=template  evals=8  t=0.02s
+
+[82/100] ID=7212  second_zagreb_index >= f(first_zagreb_index)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=347.7778  n=15  first_zagreb_index=540  second_zagreb_index=1620  phase=template  evals=13  t=0.03s
+
+[83/100] ID=7213  second_zagreb_index >= f(first_zagreb_index)  classes=['claw_free', 'connected']
+  -> COUNTER-EXAMPLE  v=42.4667  n=15  first_zagreb_index=276  second_zagreb_index=595  phase=template  evals=8  t=0.02s
+
+[84/100] ID=7565  triangle_number >= f(largest_eigenvalue)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=81  t=0.08s
+
+[85/100] ID=7566  triangle_number >= f(largest_eigenvalue)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=80  t=0.09s
+
+[86/100] ID=7694  proximity >= f(largest_distance_eigenvalue)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-0.6601  evals=3732  t=60.00s
+
+[87/100] ID=7695  proximity >= f(largest_distance_eigenvalue)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-0.7024  evals=2892  t=60.00s
+
+[88/100] ID=7703  second_smallest_laplace_eigenvalue >= f(largest_distance_eigenvalue)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=80  t=0.42s
+
+[89/100] ID=7711  diameter >= f(second_smallest_laplace_eigenvalue)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=80  t=0.32s
+
+[90/100] ID=7712  diameter >= f(second_smallest_laplace_eigenvalue)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=81  t=0.30s
+
+[91/100] ID=7713  diameter >= f(second_smallest_laplace_eigenvalue)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=80  t=0.32s
+
+[92/100] ID=7718  radius >= f(second_smallest_laplace_eigenvalue)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=82  t=0.34s
+
+[93/100] ID=7719  radius >= f(second_smallest_laplace_eigenvalue)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=83  t=0.32s
+
+[94/100] ID=7732  maximum_degree <= f(second_smallest_laplace_eigenvalue)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=81  t=0.31s
+
+[95/100] ID=7734  average_degree <= f(second_smallest_laplace_eigenvalue)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=81  t=0.45s
+
+[96/100] ID=7743  domination_number >= f(second_smallest_laplace_eigenvalue)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=80  t=0.30s
+
+[97/100] ID=7753  total_domination_number >= f(second_smallest_laplace_eigenvalue)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=82  t=0.34s
+
+[98/100] ID=7773  independent_domination_number >= f(second_smallest_laplace_eigenvalue)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=82  t=0.32s
+
+[99/100] ID=7811  largest_eigenvalue <= f(second_smallest_laplace_eigenvalue)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=81  t=0.32s
+
+[100/100] ID=7813  largest_distance_eigenvalue >= f(second_smallest_laplace_eigenvalue)  classes=['claw_free', 'connected']
+  -> NO COUNTER-EXAMPLE   best v=-inf  evals=81  t=0.32s
+
+======================================================================
+Refuted 54/100 conjectures.
+Total cost (sum of t_i, 120 if missing): 5533.51
+Results written to results_counterexamples.xlsx
