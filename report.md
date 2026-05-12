@@ -9,7 +9,8 @@
 | Date | Mai 2026 |
 | Depot GitHub | https://github.com/Jalloh-hub/graphbench-project |
 | Conjectures refutees | **100 / 100** |
-| Score final | **52,17 s** (cout total, somme des t_i) |
+| Score final | **36,82 s** (cout total, somme des t_i) |
+| Validation independante | 100 valides, 0 invalides |
 
 ---
 
@@ -183,7 +184,8 @@ Le score evolue se branche dans le pipeline principal via
 
 | Configuration | Refutees | Cout total | t_moyen (refutees) |
 |---|---:|---:|---:|
-| Heuristique simple (Partie 1, score direction-aware) | **100** / 100 | **52,17 s** | **0,52 s** |
+| Heuristique simple (Partie 1, score direction-aware) v1 master | 100 / 100 | 52,17 s | 0,52 s |
+| **v3 reinforce (Actions 1+2+3)** | **100 / 100** | **36,82 s** | **0,37 s** |
 
 Aucune conjecture n'a echoue. Le cout total est tres en-dessous du
 seuil critique (12 000 s = 100 × 120 s = aucune refutation).

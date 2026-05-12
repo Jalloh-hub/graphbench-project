@@ -6,24 +6,31 @@ métaheuristique locale et architecture de type FunSearch.
 | Métrique | Valeur |
 |---|---|
 | Conjectures réfutées | **100 / 100** |
-| Score total (somme des coûts) | **52,17 s** |
+| Score total (somme des coûts) | **36,82 s** |
 | Budget par conjecture | 60 s |
-| Temps moyen / réfutation | 0,52 s |
+| Temps moyen / réfutation | 0,37 s |
+| Validation indépendante | 100 valides, 0 invalides |
 
 ## Aperçu
 
 Pour chaque conjecture `Y sign poly(X)` (avec `sign ∈ {<=, >=}`), le programme
 cherche un graphe `G` qui la viole. Pipeline :
 
-1. **Génération** — bibliothèque de graphes paramétriques (chemins, cycles,
-   complets, Petersen, hypercubes, Paley, brooms, joins claw-free, …).
+1. **Génération** — bibliothèque de ~951 graphes paramétriques (chemins,
+   cycles, complets, Petersen, hypercubes, Paley, brooms, joins claw-free,
+   plus circulants, cocktail party, theta, tores, prismes, antiprismes,
+   échelles, Möbius, helm, gear, Kneser KG(n,k), Johnson J(n,k), joins,
+   pans, sunlets, K_n moins matching, bowtie, spiders asymétriques, …).
 2. **Évaluation** — calcul des invariants nécessaires et de la violation
    `viol(G) = poly(X(G)) − Y(G)` (signe selon le `sign`).
 3. **Score heuristique** — gradient direction-aware sur la densité et la
    taille, biaisé selon la direction où chaque invariant doit bouger pour
    violer (cf. [src/scoring.py](src/scoring.py)).
-4. **Recherche évolutive** — sélection par tournoi, 13 mutations locales,
-   redémarrages aléatoires en cas de stagnation.
+4. **Recherche évolutive** — sélection par tournoi, 18 mutations locales
+   (13 de base + 5 renforcées : `graph_complement`, `add_pendant_path`,
+   `duplicate_subgraph`, `add_random_clique`, `shuffle_edges`),
+   redémarrages aléatoires en cas de stagnation, balayage final des
+   templates non évalués.
 5. **Réparation** — un graphe muté est ramené dans sa classe imposée (tree,
    bipartite, planar, claw-free, connected) avant scoring.
 
@@ -187,6 +194,7 @@ failures     : 0
 Le benchmark complet a été exécuté avec :
 ```
 python main.py --benchmark benchmark/benchmark.csv --time 60 \
-    --output results/results_counterexamples.csv
+    --output results/v3_full.csv
 ```
-Résultat : `Refuted 100/100 conjectures. Total cost: 52.17`.
+Résultat : `Refuted 100/100 conjectures. Total cost: 36.82`.
+Validation : `python validate.py results/v3_full.csv` → 100 valides, 0 invalides.

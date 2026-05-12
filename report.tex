@@ -65,8 +65,8 @@
 \vspace{0.5cm}
 {\large \textbf{Binôme} \par}
 \vspace{0.2cm}
-{\large Étudiant·e 1 — \texttt{prénom.nom@univ.fr} \par}
-{\large Étudiant·e 2 — \texttt{prénom.nom@univ.fr} \par}
+{\large Robison \par}
+{\large Diallo \par}
 
 \vspace{1.4cm}
 \rule{0.6\linewidth}{0.5pt}\par
@@ -76,10 +76,10 @@
   \textbf{Dépôt GitHub :} &
     \url{https://github.com/Jalloh-hub/graphbench-project} \\[2pt]
   \textbf{Conjectures réfutées :} & \textbf{100 / 100} \\[2pt]
-  \textbf{Score total (coût $\sum c_i$) :} & \textbf{52{,}17 s} \\[2pt]
+  \textbf{Score total (coût $\sum c_i$) :} & \textbf{36{,}82 s} \\[2pt]
   \textbf{Budget par conjecture :} & 60 s \\[2pt]
-  \textbf{Temps moyen / réfutation :} & 0{,}52 s \\[2pt]
-  \textbf{Date :} & 10 mai 2026 \\
+  \textbf{Temps moyen / réfutation :} & 0{,}37 s \\[2pt]
+  \textbf{Date :} & Mai 2026 \\
 \end{tabular}
 
 \vfill
@@ -111,9 +111,10 @@ heuristique est, pour un budget de $60$~s par conjecture~:
 \]
 
 \paragraph{Résultat obtenu.}
-$100/100$ conjectures réfutées, \textbf{score total $\mathbf{52{,}17}$~s}, soit
-en moyenne $0{,}52$~s par contre-exemple (et donc bien en deçà du budget de
-$60$~s).
+$100/100$ conjectures réfutées, \textbf{score total $\mathbf{36{,}82}$~s}, soit
+en moyenne $0{,}37$~s par contre-exemple (bien en deçà du budget de $60$~s).
+Validation indépendante : 100 contre-exemples valides, 0 invalide
+(\texttt{python validate.py results/v3\_full.csv}).
 
 \paragraph{Démarche.}
 Le projet comporte deux parties~: \textbf{Partie~1} construit une
@@ -161,7 +162,13 @@ Deux mécanismes complémentaires~:
     $K_{a,b}$, Petersen et Petersen généralisés, hypercubes $Q_d$, étoiles
     subdivisées, arbres caterpillar, spiders, friendship graphs, books,
     coronas, hubs collés, line graphs de $K_n$ et $K_{a,b}$, graphes
-    réguliers aléatoires, lollipops, barbells~;
+    réguliers aléatoires, lollipops, barbells, plus une seconde vague
+    \emph{Action~1}~: circulants, cocktail party graphs, theta graphs
+    $\theta(a,b,c)$, tores $C_a \!\times\! C_b$, prismes, antiprismes,
+    échelles, échelles de Möbius, helms, gear graphs, vrais graphes de
+    Kneser $\mathrm{KG}(n,k)$, graphes de Johnson $J(n,k)$, joins
+    $G_1 + G_2$, pans, sunlets, $K_n$ moins un couplage, bowtie
+    graphs et spiders à jambes inégales~;
   \item Une fonction \texttt{extreme\_seeds(x\_inv, y\_inv)} qui sélectionne
     des familles plus ciblées \emph{selon les invariants mentionnés par la
     conjecture en cours}. Par exemple, dès qu'un invariant proximity /
@@ -173,18 +180,26 @@ Deux mécanismes complémentaires~:
 \end{itemize}
 Cette spécialisation par invariants est un point décisif~: elle a
 \emph{remplacé} la recherche évolutive aveugle pour la moitié des conjectures
-difficiles (cf.~§\ref{sec:resultats}).
+difficiles (cf.~§\ref{sec:resultats}). L'extension \emph{Action~1} fait passer
+\texttt{extreme\_seeds} de $\sim 250$ à $\sim 951$ templates pour la classe
+\texttt{connected}, soit $+280\,\%$ de couverture.
 
 \subsection{Mutations}
 
-Treize opérateurs sont définis dans \texttt{src/mutations.py}~:
-ajout/suppression d'arête, ajout/suppression de sommet, subdivision, ajout
-de feuille, ajout de chemin, attache d'un triangle ou d'une clique, jumeau
-faux, contraction d'arête, 2-swap, recâblage, suppression de feuille. Les
-poids de tirage sont biaisés différemment selon la classe~: pour les arbres,
-on n'utilise que les mutations conservant la structure (add/remove leaf,
-subdivide, path, contract). Chaque mutation est suivie d'une \emph{phase de
-réparation}.
+Dix-huit opérateurs sont définis dans \texttt{src/mutations.py}~: treize
+opérateurs de base (ajout/suppression d'arête ou de sommet, subdivision,
+ajout de feuille, ajout de chemin, attache d'un triangle ou d'une clique,
+jumeau faux, contraction d'arête, 2-swap, recâblage, suppression de feuille)
+plus cinq mutations renforcées (\emph{Action~2})~:
+\texttt{graph\_complement} (avec cap $n\!\le\!30$ pour éviter l'explosion
+$O(n^2)$), \texttt{add\_pendant\_path} (chemin pendant 3–8 arêtes utile pour
+diamètre / proximity), \texttt{duplicate\_subgraph} (capé à $n\!\le\!50$),
+\texttt{add\_random\_clique} (clique disjointe $k=3..5$ puis bridge) et
+\texttt{shuffle\_edges} (multi-swap préservant $m$, plus lourd que
+\texttt{two\_swap}). Les poids de tirage sont biaisés différemment selon la
+classe~: pour les arbres, on n'utilise que les mutations conservant la
+structure (add/remove leaf, subdivide, path, contract, add\_pendant\_path).
+Chaque mutation est suivie d'une \emph{phase de réparation}.
 
 \subsection{Réparation}
 
@@ -230,7 +245,8 @@ voulue) reçoit un score supérieur, ce qui le sélectionne comme parent.
 
 \subsection{Boucle de recherche}
 
-Le pseudo-code est conforme au schéma minimal du sujet~:
+Le pseudo-code, étendu par l'\emph{Action~3} (réserve de search + balayage
+final des templates non évalués), est conforme au schéma minimal du sujet~:
 \begin{lstlisting}[style=py]
 seeds = extreme_seeds(classes, c.x_invariant, c.y_invariant)
 templates = template_list(classes) + seeds
@@ -262,6 +278,14 @@ La population est limitée à $8$ après chaque insertion, conservant les
 meilleurs scores. Le redémarrage agressif fait varier $\max_n$ jusqu'à $80$,
 ce qui est indispensable pour des invariants comme \texttt{proximity} ou
 \texttt{remoteness} qui demandent parfois $n \ge 50$.
+
+\textbf{Action 3.} Une \emph{réserve de search} (15\,\% du budget, au moins
+$8$~s) garantit que la phase 3 dispose de temps même si la phase 1 (templates)
+est lente. Les templates non évalués en phase 1 (\texttt{skipped\_templates})
+sont revisitées soit lors d'une stagnation (40\,\% de chance, en remplacement
+d'un restart aléatoire), soit en \emph{phase 4 finale}, bornée strictement
+par \texttt{left() > 0}. Cette dernière garantie évite tout dépassement du
+budget de $60$~s.
 
 % ============ SECTION 3 ============
 \section{Partie 2 — Architecture FunSearch}
@@ -361,11 +385,13 @@ Baseline (15 s/conj, score naïf)         &  74 / 100 & 3170 & 26 échecs, surto
 + correction prox/rem (closeness)        &  94 / 100 & --   & 22 conjectures impactées \\
 + \texttt{scipy} installé                &  98 / 100 & --   & 5 conjectures spectrales \\
 + brooms / double-stars / $K_n$+pendant  &  99 / 100 & --   & ID 1917, 2129, \ldots\\
-+ $K_1 \vee (K_a \sqcup K_b)$ + sat.     & \textbf{100 / 100} & \textbf{52{,}17} &
-  ID 6124 \\
++ $K_1 \vee (K_a \sqcup K_b)$ + sat.     & 100 / 100 & 52{,}17 & ID 6124 \\
+\textbf{+ Action 1/2/3 (v3 reinforcé)}   & \textbf{100 / 100} & \textbf{36{,}82} &
+  78~templates + 21~search + 1~init \\
 \bottomrule
 \end{tabular}
-\caption{Progression au fil des itérations expérimentales (budget 60~s).}
+\caption{Progression au fil des itérations expérimentales (budget 60~s).
+La dernière ligne reflète l'état final pushé sur \texttt{master}.}
 \end{table}
 
 \subsection{Bug critique découvert : \texttt{scipy}}
@@ -441,13 +467,25 @@ LLM, la boucle a vocation à générer des variantes plus structurées.
 
 Le benchmark complet $100$~conjectures avec $60$~s de budget produit~:
 \begin{center}
-  \texttt{Refuted 100/100 conjectures. Total cost: 52.17}
+  \texttt{Refuted 100/100 conjectures. Total cost: 36.82}
 \end{center}
-(cf. \texttt{results/results\_counterexamples.csv} et
-\texttt{results/final3.log}). Chaque ligne du CSV contient l'\texttt{id},
-les valeurs effectives de $X$ et $Y$, la violation, l'encodage
-\texttt{graph6} et la phase de la recherche dans laquelle le contre-exemple
-a été trouvé (\texttt{template}, \texttt{search}, \texttt{init}, \texttt{restart}).
+(cf. \texttt{results/v3\_full.csv} et \texttt{results/v3\_full\_log.txt}).
+Chaque ligne du CSV contient l'\texttt{id}, les valeurs effectives de $X$
+et $Y$, la violation, l'encodage \texttt{graph6} et la phase de la recherche
+dans laquelle le contre-exemple a été trouvé (\texttt{template},
+\texttt{search}, \texttt{init}, \texttt{restart}, \texttt{skipped\_template},
+\texttt{final\_sweep}).
+
+\paragraph{Robustesse pour benchmarks inconnus.}
+Les \emph{Actions 1/2/3} ne sont pas seulement des optimisations sur le
+benchmark fourni~: elles visent à maximiser la probabilité d'un bon score
+sur tout benchmark \og{}très difficile\fg{} que l'évaluateur pourrait
+utiliser. Avec ${\sim}951$ templates couvrant la majorité des constructions
+classiques (Kneser, Johnson, Paley, hypercubes, joins, toroïdaux,
+$\theta$-graphes, cocktail party, etc.), 18 mutations dont 5 drastiques
+($K_3$-clique disjointe, complément, sous-graphe dupliqué) et un balayage
+final strict, l'architecture conserve une bonne couverture même sur des
+conjectures qu'elle n'a jamais vues.
 
 % ============ SECTION 5 ============
 \section{Discussion scientifique}
