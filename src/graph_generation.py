@@ -280,6 +280,217 @@ def t_paley(q):
         return None
 
 
+# ---------------------------------------------------------------------------
+# Additional named families (Action 1: expand extreme_seeds coverage)
+# ---------------------------------------------------------------------------
+
+def t_circulant(n, offsets):
+    """Circulant graph C_n(offsets). Vertices 0..n-1 ; (i, j) edge if
+    (i-j) mod n in offsets or n-offsets. Vertex-transitive, useful for
+    spectral conjectures."""
+    G = nx.Graph()
+    G.add_nodes_from(range(n))
+    for i in range(n):
+        for k in offsets:
+            if k <= 0 or k >= n:
+                continue
+            G.add_edge(i, (i + k) % n)
+    return G
+
+
+def t_cocktail(n):
+    """Cocktail party graph K_{n x 2} = K_{2n} minus a perfect matching.
+    Each vertex has degree 2n-2. Strongly regular, claw-free, dense."""
+    G = nx.complete_graph(2 * n)
+    for i in range(n):
+        G.remove_edge(2 * i, 2 * i + 1)
+    return G
+
+
+def t_theta(a, b, c):
+    """Theta graph theta(a, b, c): two end-vertices joined by 3 internally
+    disjoint paths of length a, b, c. Useful for diameter / proximity /
+    matching conjectures."""
+    G = nx.Graph()
+    u, v = 0, 1
+    nid = 2
+    for length in (a, b, c):
+        prev = u
+        for _ in range(length - 1):
+            G.add_edge(prev, nid)
+            prev = nid
+            nid += 1
+        G.add_edge(prev, v)
+    return G
+
+
+def t_torus(a, b):
+    """Toroidal grid C_a x C_b (4-regular if a, b >= 3). Planar only when
+    a or b is small. Good for spectral / proximity / domination."""
+    G = nx.Graph()
+    for i in range(a):
+        for j in range(b):
+            u = i * b + j
+            G.add_edge(u, ((i + 1) % a) * b + j)
+            G.add_edge(u, i * b + ((j + 1) % b))
+    return G
+
+
+def t_prism(n):
+    """Prism Y_n: two C_n connected by a perfect matching (= GP(n, 1)).
+    3-regular, n>=3. Bipartite iff n is even."""
+    return t_generalized_petersen(n, 1)
+
+
+def t_antiprism(n):
+    """Antiprism: two C_n connected by zig-zag edges. 4-regular for n>=3."""
+    G = nx.Graph()
+    for i in range(n):
+        G.add_edge(i, (i + 1) % n)
+        G.add_edge(n + i, n + (i + 1) % n)
+        G.add_edge(i, n + i)
+        G.add_edge(i, n + (i + 1) % n)
+    return G
+
+
+def t_ladder(n):
+    """Ladder graph P_n x P_2 (= 2 paths of length n joined by rungs)."""
+    return nx.convert_node_labels_to_integers(nx.ladder_graph(n))
+
+
+def t_mobius(n):
+    """Mobius ladder M_n: ladder graph with the two ends twisted (= GP(n, 1)
+    with a twist). 3-regular for n>=3."""
+    G = t_circulant(2 * n, [1, n])
+    return G
+
+
+def t_helm(n):
+    """Helm H_n: wheel W_n with a pendant attached at each rim vertex."""
+    G = nx.wheel_graph(n)
+    nid = n
+    for v in range(1, n):
+        G.add_edge(v, nid)
+        nid += 1
+    return G
+
+
+def t_gear(n):
+    """Gear graph: wheel where every rim edge is subdivided once. Bipartite!"""
+    G = nx.Graph()
+    center = 0
+    for i in range(n):
+        rim = 1 + 2 * i
+        bridge = 2 + 2 * i
+        next_rim = 1 + 2 * ((i + 1) % n)
+        G.add_edge(center, rim)
+        G.add_edge(rim, bridge)
+        G.add_edge(bridge, next_rim)
+    return G
+
+
+def t_kneser_real(n, k):
+    """True Kneser graph KG(n,k): vertices are k-subsets of {1..n},
+    edges between disjoint subsets. KG(5,2) is the Petersen graph.
+    Useful for independence_number / chromatic_number conjectures."""
+    if k <= 0 or k > n or n - 2 * k < 0:
+        return None
+    from itertools import combinations
+    nodes = list(combinations(range(n), k))
+    if len(nodes) > 50:  # cap on the explosion
+        return None
+    G = nx.Graph()
+    for i, a in enumerate(nodes):
+        sa = set(a)
+        for j in range(i + 1, len(nodes)):
+            if not (sa & set(nodes[j])):
+                G.add_edge(i, j)
+    return G if G.number_of_edges() > 0 else None
+
+
+def t_johnson(n, k):
+    """Johnson graph J(n,k): vertices are k-subsets of {1..n}, edges between
+    subsets sharing k-1 elements. Strongly regular, useful for spectral."""
+    if k <= 0 or k > n:
+        return None
+    from itertools import combinations
+    nodes = list(combinations(range(n), k))
+    if len(nodes) > 60:
+        return None
+    G = nx.Graph()
+    for i, a in enumerate(nodes):
+        sa = set(a)
+        for j in range(i + 1, len(nodes)):
+            if len(sa & set(nodes[j])) == k - 1:
+                G.add_edge(i, j)
+    return G if G.number_of_edges() > 0 else None
+
+
+def t_join(G1, G2):
+    """G1 + G2: every vertex of G1 connected to every vertex of G2 (and
+    G1, G2 keep their internal edges). Useful for high-density patterns."""
+    n1 = G1.number_of_nodes()
+    n2 = G2.number_of_nodes()
+    G = nx.Graph()
+    for u, v in G1.edges():
+        G.add_edge(u, v)
+    for u, v in G2.edges():
+        G.add_edge(n1 + u, n1 + v)
+    for u in range(n1):
+        for v in range(n2):
+            G.add_edge(u, n1 + v)
+    return G
+
+
+def t_spider_unequal(legs):
+    """Spider whose legs have different lengths (one short, one long).
+    `legs` is a tuple of leg-lengths. Useful when symmetry isn't helpful."""
+    G = nx.Graph()
+    center = 0
+    nid = 1
+    for length in legs:
+        prev = center
+        for _ in range(length):
+            G.add_edge(prev, nid)
+            prev = nid
+            nid += 1
+    return G
+
+
+def t_pan(n):
+    """Pan graph: cycle C_n with one pendant vertex."""
+    G = nx.cycle_graph(n)
+    G.add_edge(0, n)
+    return G
+
+
+def t_sunlet(n):
+    """Sunlet: C_n with a pendant on each vertex (= corona of C_n with K_1)."""
+    return t_corona(nx.cycle_graph(n), 1)
+
+
+def t_complete_minus_matching(n, k):
+    """K_n minus k disjoint edges (if 2k <= n)."""
+    G = nx.complete_graph(n)
+    for i in range(k):
+        if 2 * i + 1 < n:
+            G.remove_edge(2 * i, 2 * i + 1)
+    return G
+
+
+def t_double_complete(a, b):
+    """Two cliques K_a and K_b sharing exactly one vertex."""
+    G = nx.complete_graph(a)
+    for i in range(a, a + b - 1):
+        G.add_node(i)
+    # add edges of the second clique on vertices {0, a, a+1, ..., a+b-2}
+    nodes2 = [0] + list(range(a, a + b - 1))
+    for i in range(len(nodes2)):
+        for j in range(i + 1, len(nodes2)):
+            G.add_edge(nodes2[i], nodes2[j])
+    return G
+
+
 def is_claw_free(G):
     for v in G.nodes():
         nbrs = list(G.neighbors(v))
@@ -531,6 +742,90 @@ def extreme_seeds(graph_classes, x_name, y_name):
                 S.append(pg)
         for k in (3, 5, 7, 10, 14, 20):
             S.append(t_friendship(k))
+
+    # ------------------------------------------------------------------
+    # Action 1 extension: extra families. Broadly applicable (no specific
+    # invariant-name gate) so they help on benchmarks with unseen
+    # invariant combinations.
+    # ------------------------------------------------------------------
+    if not is_tree_only:
+        # Circulants — vertex-transitive, strong for spectral conjectures
+        for n, offs in [
+            (8, [1, 2]), (10, [1, 2]), (10, [1, 3]), (12, [1, 2]),
+            (12, [1, 3]), (12, [1, 4]), (14, [1, 2]), (14, [1, 3]),
+            (16, [1, 2]), (16, [1, 3]), (16, [1, 5]), (18, [1, 2]),
+            (20, [1, 2]), (20, [1, 3]), (24, [1, 2, 3]),
+        ]:
+            S.append(t_circulant(n, offs))
+
+        # Cocktail party graphs — strongly regular, claw-free
+        for n in (3, 4, 5, 6, 8, 10, 12, 15):
+            S.append(t_cocktail(n))
+
+        # Theta graphs — 2 vertices linked by 3 paths
+        for a, b, c in [(2,3,4),(2,3,5),(3,3,3),(3,4,5),(2,4,6),
+                         (3,4,7),(4,5,6),(2,5,8),(3,6,9),(4,6,8)]:
+            S.append(t_theta(a, b, c))
+
+        # Toroidal grids (4-regular)
+        for a, b in [(3,3),(3,4),(4,4),(3,5),(4,5),(5,5),(4,6),
+                      (3,6),(3,8),(5,6),(4,8),(6,6)]:
+            S.append(t_torus(a, b))
+
+        # Prisms and antiprisms
+        for n in (4, 5, 6, 7, 8, 10, 12, 14, 16):
+            S.append(t_prism(n))
+            S.append(t_antiprism(n))
+
+        # Ladders, Mobius, helm, gear
+        for n in (3, 4, 5, 6, 8, 10, 12, 14, 16):
+            S.append(t_ladder(n))
+        for n in (4, 5, 6, 8, 10, 12):
+            S.append(t_mobius(n))
+        for n in (5, 6, 7, 8, 10, 12):
+            S.append(t_helm(n))
+            S.append(t_gear(n))
+
+        # Kneser graphs (KG(5,2) is Petersen, larger ones richer)
+        for n, k in [(5,2),(6,2),(7,2),(7,3),(8,3),(9,3),(9,4),(10,3),(10,4)]:
+            g = t_kneser_real(n, k)
+            if g is not None:
+                S.append(g)
+
+        # Johnson graphs (strongly regular)
+        for n, k in [(4,2),(5,2),(6,2),(7,2),(8,2),(5,3),(6,3),(7,3)]:
+            g = t_johnson(n, k)
+            if g is not None:
+                S.append(g)
+
+        # Joins of small cliques and stars — high density patterns
+        for a, b in [(3,3),(3,4),(4,4),(5,5),(3,6),(4,8),(5,10)]:
+            S.append(t_join(nx.complete_graph(a), nx.complete_graph(b)))
+            S.append(t_join(nx.complete_graph(a), nx.empty_graph(b)))
+
+        # Pan and sunlet — light extension of cycles
+        for n in (4, 5, 6, 7, 8, 10, 12):
+            S.append(t_pan(n))
+            S.append(t_sunlet(n))
+
+        # K_n minus matching — useful for matching / VC conjectures
+        for n, k in [(6,2),(8,2),(8,3),(10,3),(10,4),(12,4),(12,5),(14,5)]:
+            S.append(t_complete_minus_matching(n, k))
+
+        # Two cliques sharing one vertex (bowtie family)
+        for a, b in [(3,3),(3,4),(4,4),(4,5),(5,5),(5,6),(6,6),(4,8),(6,8)]:
+            S.append(t_double_complete(a, b))
+
+    # Asymmetric spiders — different leg lengths. Help for diameter / proximity.
+    for legs in [(1,2,3),(1,3,5),(2,3,5),(1,2,4,6),(2,4,6,8),
+                  (1,1,2,2,3),(3,5,7),(2,4,6),(1,5,9),(3,3,5,7)]:
+        S.append(t_spider_unequal(legs))
+
+    # Bigger broom family — extra grid for the broom space
+    if not is_tree_only:
+        for hl in (2, 4, 6, 8, 10, 12, 16, 20, 25, 30):
+            for tl in (1, 2, 3, 5, 8, 12):
+                S.append(t_broom(hl, tl))
 
     return S
 
